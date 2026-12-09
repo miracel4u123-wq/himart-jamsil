@@ -91,6 +91,7 @@ function title(p){
 }
 function msg(p){return '안녕하세요, 김현 부점장님. 12월 공동구매 사이트를 보고 문의드립니다.\n상품: '+title(p)+(p.name.includes(p.model||'\u0000')?'':p.model?' ('+p.model+')':'')+'\n행사가: '+(p.price==null?'상담 문의':fmt(p.price)+'원')+'\n재고 및 구매 조건 안내 부탁드립니다.'}
 function prices(p){
+ if(p.id==='robot-cabinet-install')return '<div class="list-sale">한칸장 시공 250,000원 / 두칸장 시공 320,000원</div>';
  if(p.price==null)return '<div class="list-sale">시공 상담</div>';
  const old=Number(p.old),sale=Number(p.price),pct=old>sale?Math.floor((old-sale)/old*100):0;
  return '<div class="list-price">'+(pct?'<span class="list-percent">'+pct+'%</span>':'')+'<div>'+(old>sale?'<div class="list-old">정상가 <s>'+fmt(old)+'원</s></div>':'')+'<div class="list-sale">'+fmt(sale)+'원<small>행사가</small></div></div></div>';
