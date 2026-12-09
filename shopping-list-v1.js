@@ -47,7 +47,7 @@ function update(){
   const n=count(id),left=remaining(id);
   el.querySelector('.list-fill').style.width=known?(left/target*100)+'%':'0%';
   el.querySelector('.list-count').textContent=known?'인기 조회수 '+n.toLocaleString('ko-KR')+'회':offline?'조회수 확인 불가':'조회수 불러오는 중';
-  el.querySelector('.list-cycle').textContent='현재 구매 가능 수량 —';
+  el.querySelector('.list-cycle').textContent='현재 구매 가능 수량';
  });
  if(loaded){
   children.sort((a,b)=>count(b.dataset.item)-count(a.dataset.item)||byId.get(a.dataset.item).order-byId.get(b.dataset.item).order);
