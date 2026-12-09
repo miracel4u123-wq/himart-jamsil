@@ -1,0 +1,50 @@
+name: Prepare business card JPEG preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/prepare-business-card-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Convert existing card and update only preview metadata
+        run: |
+          python3 -m pip install Pillow
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          src = Path('share-images/kimhyun-business-card.webp')
+          dst = Path('share-images/kimhyun-business-card-20261209.jpg')
+          with Image.open(src) as original:
+              im = original.convert('RGB')
+              im.thumbnail((1440, 720), Image.Resampling.LANCZOS)
+              canvas = Image.new('RGB', (1440, 720), 'white')
+              canvas.paste(im, ((1440-im.width)//2, (720-im.height)//2))
+              canvas.save(dst, 'JPEG', quality=94, optimize=True, subsampling=0)
+          with Image.open(dst) as check:
+              assert check.format == 'JPEG' and check.size == (1440, 720)
+              check.verify()
+          p = Path('index.html')
+          html = p.read_text(encoding='utf-8')
+          old = 'https://himart-kimhyun.onrender.com/share-images/kimhyun-business-card.webp?v=20261209-2'
+          new = 'https://himart-kimhyun.onrender.com/share-images/kimhyun-business-card-20261209.jpg'
+          assert html.count(old) == 3
+          html = html.replace(old, new)
+          html = html.replace('property="og:image:type" content="image/webp"', 'property="og:image:type" content="image/jpeg"', 1)
+          html = html.replace('property="og:image:width" content="1536"', 'property="og:image:width" content="1440"', 1)
+          html = html.replace('property="og:image:height" content="864"', 'property="og:image:height" content="720"', 1)
+          assert html.count(new) == 3
+          p.write_text(html, encoding='utf-8')
+          print('Validated JPEG and three preview image tags; main share text unchanged')
+          PY
+      - name: Commit the preview image and metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html share-images/kimhyun-business-card-20261209.jpg
+          git commit -m "Use JPEG business card for KakaoTalk link previews"
+          git push origin HEAD:main
