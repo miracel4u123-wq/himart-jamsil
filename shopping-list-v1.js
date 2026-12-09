@@ -31,7 +31,7 @@ const API='https://himart-kimhyun-api.junjun3000.workers.dev';
 const target=25;
 const stats=new Map();
 let loaded=false, offline=false, syncing=false;
-const noteBase='전체 고객 인기 조회수 순 · 상품 상세/사진/구매 문자 상담 클릭 집계 · 상담 목표는 25회마다 초기화되며 실제 판매량·재고와 무관합니다.';
+const noteBase='전체 고객 인기 조회수 순 · 상품 상세/사진/구매 상담 클릭 집계 · 상담 목표는 25회마다 초기화되며 실제 판매량·재고와 무관합니다.';
 const count=id=>stats.get(id)?.views??0;
 const remaining=id=>target-(stats.get(id)?.consults??0)%target;
 function merge(row){
@@ -47,7 +47,7 @@ function update(){
   const n=count(id),left=remaining(id);
   el.querySelector('.list-fill').style.width=known?(left/target*100)+'%':'0%';
   el.querySelector('.list-count').textContent=known?'인기 조회수 '+n.toLocaleString('ko-KR')+'회':offline?'조회수 확인 불가':'조회수 불러오는 중';
-  el.querySelector('.list-cycle').textContent='현재 구매 가능 수량';
+  el.querySelector('.list-cycle').textContent=known?'남은 상담 목표 '+left+'회':offline?'상담 목표 확인 불가':'상담 목표 불러오는 중';
  });
  if(loaded){
   children.sort((a,b)=>count(b.dataset.item)-count(a.dataset.item)||byId.get(a.dataset.item).order-byId.get(b.dataset.item).order);
@@ -98,7 +98,7 @@ function imageMarkup(p){
  if(!p.img)return '<div class="list-no-photo">상품 이미지 준비 중</div>';
  return '<button type="button" class="photo" data-list-action="photo" aria-label="'+esc(title(p))+' 이미지 확대">'+renderPoster({...p,id:p.sourceId})+'</button><span class="list-zoom">사진 확대 ↗</span>';
 }
-cards.innerHTML=list.map(p=>'<article class="product" data-category="'+esc(p.category)+'" data-item="'+esc(p.id)+'"><div class="list-media">'+(date(p)?'<div class="list-date">'+esc(date(p))+'</div>':'')+imageMarkup(p)+'</div><div class="content"><button type="button" class="list-title" data-list-action="detail">'+esc(title(p))+'</button><div class="list-sub">'+esc(p.model||'')+'</div>'+prices(p)+'<div class="list-perk">'+esc(perk(p))+'</div><div class="list-meter"><div class="list-track" aria-hidden="true"><div class="list-fill"></div></div><span class="list-count"></span></div><div class="list-cycle"></div><div class="actions"><button type="button" class="btn outline" data-list-action="detail">상품 상세보기</button><a class="btn primary" data-list-action="sms" href="'+esc(sms(msg(p)))+'">구매 문자 상담 문의</a></div></div></article>').join('');
+cards.innerHTML=list.map(p=>'<article class="product" data-category="'+esc(p.category)+'" data-item="'+esc(p.id)+'"><div class="list-media">'+(date(p)?'<div class="list-date">'+esc(date(p))+'</div>':'')+imageMarkup(p)+'</div><div class="content"><button type="button" class="list-title" data-list-action="detail">'+esc(title(p))+'</button><div class="list-sub">'+esc(p.model||'')+'</div>'+prices(p)+'<div class="list-perk">'+esc(perk(p))+'</div><div class="list-meter"><div class="list-track" aria-hidden="true"><div class="list-fill"></div></div><span class="list-count"></span></div><div class="list-cycle"></div><div class="actions"><button type="button" class="btn outline" data-list-action="detail">상품 상세보기</button><a class="btn primary" data-list-action="sms" href="'+esc(sms(msg(p)))+'">구매 상담 문의</a></div></div></article>').join('');
 const stickySms=document.getElementById('sticky-sms');if(stickySms)stickySms.textContent='문자 상담 문의';
 const note=document.createElement('p');note.className='list-sort-note';note.textContent=noteBase;cards.before(note);
 const allTab=document.querySelector('.tab[data-filter="all"]');if(allTab)allTab.textContent='전체 '+list.length;
@@ -108,7 +108,7 @@ const pd=document.getElementById('poster-dialog'), full=document.getElementById(
 let focusBack=null;
 function showDetail(p){
  const u=validUrl(p.detailUrl);
- body.innerHTML='<div class="list-detail-body"><div class="modal-head"><div><h2 id="modal-title">'+esc(title(p))+'</h2><div class="model">'+esc(p.model||'')+'</div></div><button class="close" aria-label="닫기">×</button></div>'+prices(p)+'<p>'+esc(p.description||'')+'</p><ul class="features">'+(p.features||[]).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>'+(p.gifts?.length?'<div class="gift-promo">'+p.gifts.map(g=>'<div>'+esc(g)+'</div>').join('')+'</div>':'')+'<p>'+esc(p.condition||'')+'</p><div class="actions"><a class="btn outline" href="tel:01085059699">전화 문의</a><a class="btn primary" data-detail-consult href="'+esc(sms(msg(p)))+'">구매 문자 상담 문의</a></div>'+(u?'<a class="btn outline detail-original" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">제품 사양 상세보기 ↗</a>':'')+'<button class="btn outline copy">문의 내용 복사</button><div class="copy-status" aria-live="polite"></div></div>';
+ body.innerHTML='<div class="list-detail-body"><div class="modal-head"><div><h2 id="modal-title">'+esc(title(p))+'</h2><div class="model">'+esc(p.model||'')+'</div></div><button class="close" aria-label="닫기">×</button></div>'+prices(p)+'<p>'+esc(p.description||'')+'</p><ul class="features">'+(p.features||[]).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>'+(p.gifts?.length?'<div class="gift-promo">'+p.gifts.map(g=>'<div>'+esc(g)+'</div>').join('')+'</div>':'')+'<p>'+esc(p.condition||'')+'</p><div class="actions"><a class="btn outline" href="tel:01085059699">전화 문의</a><a class="btn primary" data-detail-consult href="'+esc(sms(msg(p)))+'">구매 상담 문의</a></div>'+(u?'<a class="btn outline detail-original" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">제품 사양 상세보기 ↗</a>':'')+'<button class="btn outline copy">문의 내용 복사</button><div class="copy-status" aria-live="polite"></div></div>';
  body.querySelector('.close').onclick=()=>d.close();
  body.querySelector('[data-detail-consult]').addEventListener('click',()=>track(p.id,true));
  body.querySelector('.copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg(p));body.querySelector('.copy-status').textContent='문의 내용 복사 완료'}catch(e){window.prompt('문의 내용을 복사해 주세요.',msg(p))}};
