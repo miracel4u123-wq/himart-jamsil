@@ -5,6 +5,7 @@ const cards=document.getElementById('cards');
 if(!cards||typeof products==='undefined')return;
 const style=document.createElement('style');
 style.textContent='.cards#cards{display:flex;flex-direction:column;gap:0;background:#fff;border-top:3px solid #e84219;border-bottom:1px solid #e5e7eb;border-radius:0;overflow:hidden}.cards#cards .product{display:grid;grid-template-columns:minmax(100px,25%) minmax(0,1fr);gap:15px;padding:14px 10px;border:0;border-bottom:1px solid #e5e7eb;border-radius:0;box-shadow:none;align-items:start;min-width:0;background:#fff}.cards#cards .product:last-child{border-bottom:0}.cards#cards .product[hidden]{display:none!important}.list-media{min-width:0}.list-date{font-size:11px;font-weight:750;color:#b52220;background:#fff0ed;text-align:center;padding:6px 2px;border-radius:4px;margin-bottom:5px;line-height:1.35}.cards#cards .photo{display:block;width:100%;aspect-ratio:1/1;background:#f6f6f6;border:0;border-radius:5px;padding:0;overflow:hidden}.cards#cards .photo img{width:100%;height:100%;object-fit:contain}.cards#cards .photo .dyson-poster-wrap{height:100%;display:block;position:relative}.list-zoom{display:block;color:#707070;font-size:10px;text-align:center;margin-top:5px}.cards#cards .content{display:flex;flex-direction:column;min-width:0;padding:0;gap:5px}.list-title{background:none;border:0;padding:0;text-align:left;line-height:1.35;font-weight:750;font-size:clamp(15px,2vw,20px);color:#1b1b1b;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}.list-title:hover{color:#d71920;text-decoration:underline}.list-sub{font-size:11px;color:#666;line-height:1.35}.list-price{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.list-percent{background:#e91d22;color:white;font-size:15px;font-weight:850;padding:7px 6px;border-radius:4px;min-width:42px;text-align:center}.list-old{font-size:12px;color:#777;line-height:1.3}.list-sale{font-size:clamp(21px,4vw,29px);font-weight:900;letter-spacing:-.7px;color:#d71920;line-height:1.2;white-space:nowrap}.list-sale small{font-size:11px;color:#d71920;font-weight:600;margin-left:5px;letter-spacing:0}.list-perk{color:#17733e;font-size:12px;font-weight:700;line-height:1.4}.list-meter{display:flex;align-items:center;gap:7px;margin-top:3px}.list-track{flex:1;background:#faf3d5;height:7px;border-radius:9px;overflow:hidden}.list-fill{height:100%;background:#ffcb00;border-radius:9px;transition:width .2s}.list-count{font-size:10px;color:#555;white-space:nowrap}.list-cycle{font-size:10px;color:#b52220;font-weight:600;line-height:1.2}.cards#cards .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}.cards#cards .actions .btn{min-height:35px;padding:6px 4px;font-size:12px;border-radius:5px;white-space:nowrap}.list-detail-link{font-size:12px;color:#1764a0;text-align:left;align-self:flex-start;text-decoration:underline}.list-sort-note{font-size:11px;color:#666;line-height:1.6;margin:8px 0 0}.list-no-photo{display:flex;align-items:center;justify-content:center;aspect-ratio:1;background:#f4f4f4;color:#666;text-align:center;font-size:12px;padding:8px}.list-detail-body .features{display:grid}.list-detail-body .gift-promo{font-size:13px}.list-detail-body .actions{margin-top:12px}.list-detail-body .actions .btn{padding:10px 5px}.list-detail-body .detail-original{display:block;text-align:center;margin-top:12px}.list-detail-body .model{margin-bottom:8px}@media(max-width:760px){.cards#cards .product{grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:10px;padding:12px 6px}.cards#cards .content{gap:4px}.list-sale{font-size:clamp(19px,5vw,25px)}.list-date{font-size:10px}.list-percent{font-size:13px;min-width:36px;padding:6px 5px}.list-sub{font-size:10px}.list-count{font-size:9px}.list-cycle{font-size:9px}.list-perk{font-size:11px}.list-sale small{font-size:10px}.list-title{font-size:15px}.cards#cards .actions .btn{font-size:11px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}.list-price{gap:5px}}';
+style.textContent += '.cards#cards .actions{grid-template-columns:repeat(3,minmax(0,1fr))}.cards#cards .actions .list-share{background:#fff;border-color:#d9d5ce;color:#191816;white-space:normal;line-height:1.3;word-break:keep-all}.cards#cards .product{scroll-margin-top:16px}.cards#cards .product:target{outline:2px solid #d71920;outline-offset:-2px}@media(max-width:420px){.cards#cards .actions{gap:4px}.cards#cards .actions .btn{font-size:10px;padding:6px 2px}}';
 document.head.appendChild(style);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('ko-KR');
@@ -98,7 +99,7 @@ function imageMarkup(p){
  if(!p.img)return '<div class="list-no-photo">상품 이미지 준비 중</div>';
  return '<button type="button" class="photo" data-list-action="photo" aria-label="'+esc(title(p))+' 이미지 확대">'+renderPoster({...p,id:p.sourceId})+'</button><span class="list-zoom">사진 확대 ↗</span>';
 }
-cards.innerHTML=list.map(p=>'<article class="product" data-category="'+esc(p.category)+'" data-item="'+esc(p.id)+'"><div class="list-media">'+(date(p)?'<div class="list-date">'+esc(date(p))+'</div>':'')+imageMarkup(p)+'</div><div class="content"><button type="button" class="list-title" data-list-action="detail">'+esc(title(p))+'</button><div class="list-sub">'+esc(p.model||'')+'</div>'+prices(p)+'<div class="list-perk">'+esc(perk(p))+'</div><div class="list-meter"><div class="list-track" aria-hidden="true"><div class="list-fill"></div></div><span class="list-count"></span></div><div class="list-cycle"></div><div class="actions"><button type="button" class="btn outline" data-list-action="detail">상품 상세보기</button><a class="btn primary" data-list-action="sms" href="'+esc(sms(msg(p)))+'">구매 상담 문의</a></div></div></article>').join('');
+cards.innerHTML=list.map(p=>'<article class="product" data-category="'+esc(p.category)+'" data-item="'+esc(p.id)+'" id="product-'+esc(p.id)+'"><div class="list-media">'+(date(p)?'<div class="list-date">'+esc(date(p))+'</div>':'')+imageMarkup(p)+'</div><div class="content"><button type="button" class="list-title" data-list-action="detail">'+esc(title(p))+'</button><div class="list-sub">'+esc(p.model||'')+'</div>'+prices(p)+'<div class="list-perk">'+esc(perk(p))+'</div><div class="list-meter"><div class="list-track" aria-hidden="true"><div class="list-fill"></div></div><span class="list-count"></span></div><div class="list-cycle"></div><div class="actions"><button type="button" class="btn outline" data-list-action="detail">상품 상세보기</button><a class="btn primary" data-list-action="sms" href="'+esc(sms(msg(p)))+'">구매 상담 문의</a><button type="button" class="btn outline list-share" data-list-action="share" aria-label="'+esc(title(p))+' 공유하기 URL 복사">공유하기 URL 복사</button></div></div></article>').join('');
 const stickySms=document.getElementById('sticky-sms');if(stickySms)stickySms.textContent='문자 상담 문의';
 const note=document.createElement('p');note.className='list-sort-note';note.textContent=noteBase;cards.before(note);
 const allTab=document.querySelector('.tab[data-filter="all"]');if(allTab)allTab.textContent='전체 '+list.length;
@@ -116,9 +117,30 @@ function showDetail(p){
  body.querySelector('.copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg(p));body.querySelector('.copy-status').textContent='문의 내용 복사 완료'}catch(e){window.prompt('문의 내용을 복사해 주세요.',msg(p))}};
  d.showModal();
 }
+let productShareTimer;
+async function copyProductLink(p){
+ const url='https://himart-kimhyun.onrender.com/#product-'+encodeURIComponent(p.id);
+ let copied=false;
+ try{await navigator.clipboard.writeText(url);copied=true}catch(e){
+  const field=document.createElement('textarea');field.value=url;field.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(field);field.select();try{copied=document.execCommand('copy')}catch(err){}field.remove();
+ }
+ if(!copied){window.prompt('상품 링크를 복사해 공유하세요.',url);return}
+ const toast=document.getElementById('share-toast');if(toast){clearTimeout(productShareTimer);toast.textContent='상품 URL이 복사되었습니다.';productShareTimer=setTimeout(()=>{if(toast.textContent==='상품 URL이 복사되었습니다.')toast.textContent=''},3000)}
+}
+function openSharedProduct(){
+ const hash=location.hash;if(!hash.startsWith('#product-'))return;
+ let id;try{id=decodeURIComponent(hash.slice(9))}catch(e){return}
+ if(!byId.has(id))return;
+ const card=document.getElementById('product-'+id);
+ if(!card)return;
+ if(card.hidden)document.querySelector('.tab[data-filter="all"]')?.click();
+ card.scrollIntoView({block:'start',behavior:'instant'});
+}
+window.addEventListener('hashchange',openSharedProduct);
 cards.addEventListener('click',e=>{
  const action=e.target.closest('[data-list-action]');if(!action)return;
  const item=action.closest('[data-item]');const p=byId.get(item.dataset.item);if(!p)return;
+ if(action.dataset.listAction==='share'){void copyProductLink(p);return}
  track(p.id,action.dataset.listAction==='sms');
  if(action.dataset.listAction==='detail'){focusBack=action;showDetail(p)}
  if(action.dataset.listAction==='photo'){focusBack=action;full.src=p.img;full.alt=title(p)+' 행사 포스터';document.getElementById('poster-warranty-art').innerHTML=p.sourceId==='dyson-new-origin-bluecopper'&&!p.adminImageChanged?dysonWarrantyArt('list-modal'):'';pd.showModal()}
@@ -129,5 +151,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()}
 window.addEventListener('online',refresh);
 setInterval(()=>{if(!document.hidden)refresh()},30000);
 update();
-refresh();
+if(location.hash.startsWith('#product-')){
+ let interacted=false;
+ const mark=()=>{interacted=true};
+ ['pointerdown','touchstart','wheel','keydown'].forEach(event=>window.addEventListener(event,mark,{once:true,passive:true}));
+ requestAnimationFrame(openSharedProduct);
+ refresh().then(()=>{if(!interacted)openSharedProduct()});
+}else{refresh()}
 })();
