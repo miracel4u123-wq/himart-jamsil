@@ -118,14 +118,25 @@ function showDetail(p){
  d.showModal();
 }
 let productShareTimer;
-async function copyProductLink(p){
+function shareProductText(p){
  const url='https://himart-kimhyun.onrender.com/#product-'+encodeURIComponent(p.id);
+ const dates=[];
+ const explicit=String(p.condition||'').match(/\b\d{4}\.\d{1,2}\.\d{1,2}까지/g)||[];
+ explicit.forEach(v=>dates.push(v));
+ const displayed=date(p);
+ if(displayed&&!(explicit.length&&displayed==='12/31까지'))dates.push(displayed);
+ if(!dates.length&&/12월 연말행사/.test(p.tag||''))dates.push('12월 연말행사');
+ const price=p.price==null?'상담 문의':fmt(p.price)+'원';
+ return [title(p),'행사가: '+price,'행사기간: '+(dates.length?dates.join(' / '):'문의'),'',url].join('\n');
+}
+async function copyProductLink(p){
+ const message=shareProductText(p);
  let copied=false;
- try{await navigator.clipboard.writeText(url);copied=true}catch(e){
-  const field=document.createElement('textarea');field.value=url;field.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(field);field.select();try{copied=document.execCommand('copy')}catch(err){}field.remove();
+ try{await navigator.clipboard.writeText(message);copied=true}catch(e){
+  const field=document.createElement('textarea');field.value=message;field.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(field);field.select();try{copied=document.execCommand('copy')}catch(err){}field.remove();
  }
- if(!copied){window.prompt('상품 링크를 복사해 공유하세요.',url);return}
- const toast=document.getElementById('share-toast');if(toast){clearTimeout(productShareTimer);toast.textContent='상품 URL이 복사되었습니다.';productShareTimer=setTimeout(()=>{if(toast.textContent==='상품 URL이 복사되었습니다.')toast.textContent=''},3000)}
+ if(!copied){window.prompt('상품 정보와 링크를 복사해 공유하세요.',message);return}
+ const toast=document.getElementById('share-toast');if(toast){clearTimeout(productShareTimer);toast.textContent='상품 정보와 URL이 복사되었습니다.';productShareTimer=setTimeout(()=>{if(toast.textContent==='상품 정보와 URL이 복사되었습니다.')toast.textContent=''},3000)}
 }
 function openSharedProduct(){
  const hash=location.hash;if(!hash.startsWith('#product-'))return;
