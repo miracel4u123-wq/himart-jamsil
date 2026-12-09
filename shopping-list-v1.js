@@ -33,7 +33,7 @@ const API='https://himart-kimhyun-api.junjun3000.workers.dev';
 const target=25;
 const stats=new Map();
 let loaded=false, offline=false, syncing=false;
-const noteBase='전체 고객 상품 클릭수 순 · 상품명/사진/상세보기/구매 상담/공유 클릭 집계 · 상담 목표는 25회마다 초기화되며 실제 판매량·재고와 무관합니다.';
+const noteBase='전체 고객 상품 클릭수 순 · 상품명/사진/상세보기/전화 문의/구매 상담/제품 사양/문의 내용 복사/공유 클릭 집계 · 상담 목표는 25회마다 초기화되며 실제 판매량·재고와 무관합니다.';
 const count=id=>stats.get(id)?.views??0;
 const remaining=id=>target-(stats.get(id)?.consults??0)%target;
 function merge(row){
@@ -114,10 +114,11 @@ function showDetail(p){
  const u=validUrl(p.detailUrl);
  body.innerHTML='<div class="list-detail-body"><div class="modal-head"><div><h2 id="modal-title">'+esc(title(p))+'</h2><div class="model">'+esc(p.model||'')+'</div></div><button class="close" aria-label="닫기">×</button></div>'+prices(p)+'<p>'+esc(p.description||'')+'</p><ul class="features">'+(p.features||[]).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>'+(p.gifts?.length?'<div class="gift-promo">'+p.gifts.map(g=>'<div>'+esc(g)+'</div>').join('')+'</div>':'')+'<p>'+esc(p.condition||'')+'</p><div class="actions"><a class="btn outline" href="tel:01085059699">전화 문의</a><a class="btn primary" data-detail-consult href="'+esc(sms(msg(p)))+'">구매 상담 문의</a></div>'+(u?'<a class="btn outline detail-original" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">제품 사양 상세보기 ↗</a>':'')+'<button class="btn outline copy">문의 내용 복사</button><div class="copy-status" aria-live="polite"></div></div>';
  body.querySelector('.close').onclick=()=>d.close();
+ body.querySelector('a[href="tel:01085059699"]').addEventListener('click',()=>track(p.id));
  body.querySelector('[data-detail-consult]').addEventListener('click',()=>track(p.id,true));
  const specLink=body.querySelector('.detail-original');
  if(specLink)specLink.addEventListener('click',()=>track(p.id));
- body.querySelector('.copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg(p));body.querySelector('.copy-status').textContent='문의 내용 복사 완료'}catch(e){window.prompt('문의 내용을 복사해 주세요.',msg(p))}};
+ body.querySelector('.copy').onclick=async()=>{void track(p.id);try{await navigator.clipboard.writeText(msg(p));body.querySelector('.copy-status').textContent='문의 내용 복사 완료'}catch(e){window.prompt('문의 내용을 복사해 주세요.',msg(p))}};
  d.showModal();
 }
 let productShareTimer;
