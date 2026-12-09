@@ -27,34 +27,55 @@ if(typeof adminCabinet!=='undefined'&&adminCabinet&&!adminCabinet.adminHidden){
 }
 list.sort((a,b)=>a.order-b.order);
 const byId=new Map(list.map(p=>[p.id,p]));
-const key='himart-interest-clicks-v1';
-const consultKey='himart-consult-cycle-v1';
+const API='https://himart-kimhyun-api.junjun3000.workers.dev';
 const target=25;
-function read(storageKey){try{const obj=JSON.parse(localStorage.getItem(storageKey)||'{}');return obj&&typeof obj==='object'&&!Array.isArray(obj)?obj:{}}catch(e){return {}}}
-let counts=read(key),consults=read(consultKey);
-const count=id=>{try{const v=BigInt(counts[id]??0);return v>0n?v:0n}catch(e){return 0n}};
-const cycle=id=>{const n=Number(consults[id]);return Number.isSafeInteger(n)&&n>=0?n%target:0};
-const remaining=id=>target-cycle(id);
+const stats=new Map();
+let loaded=false, offline=false, syncing=false;
+const noteBase='전체 고객 인기 조회수 순 · 상품 상세/사진/구매 문자 상담 클릭 집계 · 상담 목표는 25회마다 초기화되며 실제 판매량·재고와 무관합니다.';
+const count=id=>stats.get(id)?.views??0;
+const remaining=id=>target-(stats.get(id)?.consults??0)%target;
+function merge(row){
+ if(!row||!byId.has(row.id)||!Number.isSafeInteger(row.views)||row.views<0||!Number.isSafeInteger(row.consults)||row.consults<0||row.consults>row.views)return;
+ const old=stats.get(row.id);
+ stats.set(row.id,{views:Math.max(old?.views??0,row.views),consults:Math.max(old?.consults??0,row.consults)});
+}
 function update(){
  const children=Array.from(cards.children);
  children.forEach(el=>{
-  const n=count(el.dataset.item),left=remaining(el.dataset.item);
-  el.querySelector('.list-fill').style.width=(left/target*100)+'%';
-  el.querySelector('.list-count').textContent='인기 조회수 '+n.toLocaleString('ko-KR')+'회';
-  el.querySelector('.list-cycle').textContent='남은 상담 목표 수량 '+left+'회';
+  const id=el.dataset.item;
+  const known=loaded||stats.has(id);
+  const n=count(id),left=remaining(id);
+  el.querySelector('.list-fill').style.width=known?(left/target*100)+'%':'0%';
+  el.querySelector('.list-count').textContent=known?'인기 조회수 '+n.toLocaleString('ko-KR')+'회':offline?'조회수 확인 불가':'조회수 불러오는 중';
+  el.querySelector('.list-cycle').textContent=known?'남은 상담 목표 수량 '+left+'회':offline?'상담 목표 확인 불가':'상담 목표 불러오는 중';
  });
- children.sort((a,b)=>{const av=count(a.dataset.item),bv=count(b.dataset.item);return av===bv?byId.get(a.dataset.item).order-byId.get(b.dataset.item).order:av>bv?-1:1});
- children.forEach((el,i)=>{if(cards.children[i]!==el)cards.insertBefore(el,cards.children[i]||null)});
-}
-function track(id,isConsult=false){
- counts={...counts,...read(key)};
- counts[id]=(count(id)+1n).toString();
- try{localStorage.setItem(key,JSON.stringify(counts))}catch(e){}
- if(isConsult){
-  consults={...consults,...read(consultKey)};
-  consults[id]=(cycle(id)+1)%target;
-  try{localStorage.setItem(consultKey,JSON.stringify(consults))}catch(e){}
+ if(loaded){
+  children.sort((a,b)=>count(b.dataset.item)-count(a.dataset.item)||byId.get(a.dataset.item).order-byId.get(b.dataset.item).order);
+  children.forEach((el,i)=>{if(cards.children[i]!==el)cards.insertBefore(el,cards.children[i]||null)});
  }
+ note.textContent=noteBase+(offline?' · 서버 연결 지연: 마지막으로 확인한 수치만 표시합니다.':!loaded?' · 집계 확인 중':'');
+}
+async function refresh(){
+ if(syncing)return;
+ syncing=true;
+ try{
+  const res=await fetch(API+'/stats',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+  if(!res.ok)throw Error('stats unavailable');
+  const rows=await res.json();
+  if(!Array.isArray(rows))throw Error('invalid stats');
+  rows.forEach(merge);
+  loaded=true;offline=false;
+ }catch(e){offline=true}
+ finally{syncing=false;update()}
+}
+async function track(id,isConsult=false){
+ try{
+  const res=await fetch(API+'/event',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({id,action:isConsult?'consult':'view'}),keepalive:true});
+  if(!res.ok)throw Error('event unavailable');
+  const row=await res.json();
+  if(row.id!==id||!Number.isSafeInteger(row.views)||!Number.isSafeInteger(row.consults))throw Error('invalid event');
+  merge(row);offline=false;
+ }catch(e){offline=true}
  update();
 }
 function date(p){
@@ -79,7 +100,7 @@ function imageMarkup(p){
 }
 cards.innerHTML=list.map(p=>'<article class="product" data-category="'+esc(p.category)+'" data-item="'+esc(p.id)+'"><div class="list-media">'+(date(p)?'<div class="list-date">'+esc(date(p))+'</div>':'')+imageMarkup(p)+'</div><div class="content"><button type="button" class="list-title" data-list-action="detail">'+esc(title(p))+'</button><div class="list-sub">'+esc(p.model||'')+'</div>'+prices(p)+'<div class="list-perk">'+esc(perk(p))+'</div><div class="list-meter"><div class="list-track" aria-hidden="true"><div class="list-fill"></div></div><span class="list-count"></span></div><div class="list-cycle"></div><div class="actions"><button type="button" class="btn outline" data-list-action="detail">상품 상세보기</button><a class="btn primary" data-list-action="sms" href="'+esc(sms(msg(p)))+'">구매 문자 상담 문의</a></div></div></article>').join('');
 const stickySms=document.getElementById('sticky-sms');if(stickySms)stickySms.textContent='문자 상담 문의';
-const note=document.createElement('p');note.className='list-sort-note';note.textContent='내 기기 조회수 높은 순 · 상담 목표는 구매 문자 상담 문의 클릭 기준으로 25회마다 초기화됩니다. 실제 판매량·재고 수량과 무관합니다.';cards.before(note);
+const note=document.createElement('p');note.className='list-sort-note';note.textContent=noteBase;cards.before(note);
 const allTab=document.querySelector('.tab[data-filter="all"]');if(allTab)allTab.textContent='전체 '+list.length;
 const section=document.querySelector('.sectiontop p');if(section)section.textContent='상품명을 누르면 상세설명, 사진을 누르면 원본을 확대할 수 있습니다.';
 const d=document.getElementById('detail'), body=document.getElementById('modal-content');
@@ -102,6 +123,9 @@ cards.addEventListener('click',e=>{
 });
 d.addEventListener('close',()=>{focusBack?.focus();focusBack=null});
 pd.addEventListener('close',()=>{focusBack?.focus();focusBack=null});
-window.addEventListener('storage',e=>{if(e.key===key||e.key===consultKey||e.key===null){counts=read(key);consults=read(consultKey);update()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+window.addEventListener('online',refresh);
+setInterval(()=>{if(!document.hidden)refresh()},30000);
 update();
+refresh();
 })();
