@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: himart-kimhyun-counter
+    runtime: python
+    region: singapore
+    plan: starter
+    rootDir: counter-api
+    buildCommand: python -m py_compile server.py
+    startCommand: python server.py
+    healthCheckPath: /health
+    disk:
+      name: counter-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: COUNTER_DB
+        value: /var/data/counters.sqlite3
