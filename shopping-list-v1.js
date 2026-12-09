@@ -32,7 +32,7 @@ const API='https://himart-kimhyun-api.junjun3000.workers.dev';
 const target=25;
 const stats=new Map();
 let loaded=false, offline=false, syncing=false;
-const noteBase='전체 고객 상품 클릭수 순 · 상품명/사진/상세보기/구매 상담 클릭 집계 · 상담 목표는 25회마다 초기화되며 실제 판매량·재고와 무관합니다.';
+const noteBase='전체 고객 상품 클릭수 순 · 상품명/사진/상세보기/구매 상담/공유 클릭 집계 · 상담 목표는 25회마다 초기화되며 실제 판매량·재고와 무관합니다.';
 const count=id=>stats.get(id)?.views??0;
 const remaining=id=>target-(stats.get(id)?.consults??0)%target;
 function merge(row){
@@ -127,7 +127,7 @@ function shareProductText(p){
  if(displayed&&!(explicit.length&&displayed==='12/31까지'))dates.push(displayed);
  if(!dates.length&&/12월 연말행사/.test(p.tag||''))dates.push('12월 연말행사');
  const price=p.price==null?'상담 문의':fmt(p.price)+'원';
- return [title(p),'행사가: '+price,'행사기간: '+(dates.length?dates.join(' / '):'문의'),'',url].join('\n');
+ return ['하이마트 공동구매 행사','',title(p),'행사가: '+price,'행사기간: '+(dates.length?dates.join(' / '):'문의'),'',url].join('\n');
 }
 async function copyProductLink(p){
  const message=shareProductText(p);
@@ -151,7 +151,7 @@ window.addEventListener('hashchange',openSharedProduct);
 cards.addEventListener('click',e=>{
  const action=e.target.closest('[data-list-action]');if(!action)return;
  const item=action.closest('[data-item]');const p=byId.get(item.dataset.item);if(!p)return;
- if(action.dataset.listAction==='share'){void copyProductLink(p);return}
+ if(action.dataset.listAction==='share'){void track(p.id);void copyProductLink(p);return}
  track(p.id,action.dataset.listAction==='sms');
  if(action.dataset.listAction==='detail'){focusBack=action;showDetail(p)}
  if(action.dataset.listAction==='photo'){focusBack=action;full.src=p.img;full.alt=title(p)+' 행사 포스터';document.getElementById('poster-warranty-art').innerHTML=p.sourceId==='dyson-new-origin-bluecopper'&&!p.adminImageChanged?dysonWarrantyArt('list-modal'):'';pd.showModal()}
