@@ -31,7 +31,7 @@ const API='https://himart-kimhyun-api.junjun3000.workers.dev';
 const target=25;
 const stats=new Map();
 let loaded=false, offline=false, syncing=false;
-const noteBase='전체 고객 인기 조회수 순 · 상품 상세/사진/구매 상담 클릭 집계 · 상담 목표는 25회마다 초기화되며 실제 판매량·재고와 무관합니다.';
+const noteBase='전체 고객 상품 클릭수 순 · 상품 상세/사진/구매 상담 클릭 집계 · 상담 목표는 25회마다 초기화되며 실제 판매량·재고와 무관합니다.';
 const count=id=>stats.get(id)?.views??0;
 const remaining=id=>target-(stats.get(id)?.consults??0)%target;
 function merge(row){
@@ -46,7 +46,7 @@ function update(){
   const known=loaded||stats.has(id);
   const n=count(id),left=remaining(id);
   el.querySelector('.list-fill').style.width=known?(left/target*100)+'%':'0%';
-  el.querySelector('.list-count').textContent=known?'인기 조회수 '+n.toLocaleString('ko-KR')+'회':offline?'조회수 확인 불가':'조회수 불러오는 중';
+  el.querySelector('.list-count').textContent=known?'상품 클릭수 '+n.toLocaleString('ko-KR')+'회':offline?'상품 클릭수 확인 불가':'상품 클릭수 불러오는 중';
   el.querySelector('.list-cycle').textContent=known?'구매 가능 수량 '+left+'회':offline?'상담 수량 확인 불가':'상담 수량 불러오는 중';
  });
  if(loaded){
