@@ -126,7 +126,7 @@ function showDetail(p){
 }
 let productShareTimer;
 function shareProductText(p){
- const url=["s10steam-tank","s10steam-direct","s10maxv-tank","s10maxv-direct","huezentte","cuchen-titan","z70","robot","cuckoo","mini","dyson-new-origin-bluecopper","robot-cabinet-install"].includes(p.id)?'https://himart-kimhyun.onrender.com/share/v2/'+encodeURIComponent(p.id)+'.html':'https://himart-kimhyun.onrender.com/#product-'+encodeURIComponent(p.id);
+ const url=["s10steam-tank","s10steam-direct","s10maxv-tank","s10maxv-direct","huezentte","cuchen-titan","z70","robot","cuckoo","mini","dyson-new-origin-bluecopper","robot-cabinet-install","delonghi-krecam25033tb"].includes(p.id)?'https://himart-kimhyun.onrender.com/share/v2/'+encodeURIComponent(p.id)+'.html':'https://himart-kimhyun.onrender.com/#product-'+encodeURIComponent(p.id);
  const dates=[];
  const explicit=String(p.condition||'').match(/\b\d{4}\.\d{1,2}\.\d{1,2}까지/g)||[];
  explicit.forEach(v=>dates.push(v));
