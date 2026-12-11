@@ -91,7 +91,8 @@ function title(p){
  if(p.sourceId==='robot')return '에코백스 '+p.name;
  return p.name;
 }
-function msg(p){return '안녕하세요, 김현 부점장님. 12월 공동구매 사이트를 보고 문의드립니다.\n상품: '+title(p)+(p.name.includes(p.model||'\u0000')?'':p.model?' ('+p.model+')':'')+'\n행사가: '+(p.price==null?'상담 문의':fmt(p.price)+'원')+'\n재고 및 구매 조건 안내 부탁드립니다.'}
+function priceText(p){return p.id==='robot-cabinet-install'?'한칸장 시공 250,000원 / 두칸장 시공 320,000원':p.price==null?'상담 문의':fmt(p.price)+'원';}
+function msg(p){return '안녕하세요, 김현 부점장님. 12월 공동구매 사이트를 보고 문의드립니다.\n상품: '+title(p)+(p.name.includes(p.model||'\u0000')?'':p.model?' ('+p.model+')':'')+'\n행사가: '+priceText(p)+'\n재고 및 구매 조건 안내 부탁드립니다.'}
 function prices(p){
  if(p.id==='robot-cabinet-install')return '<div class="list-sale list-cabinet-prices"><span>한칸장 시공 250,000원</span><span>두칸장 시공 320,000원</span></div>';
  if(p.price==null)return '<div class="list-sale">시공 상담</div>';
@@ -133,7 +134,7 @@ function shareProductText(p){
  const displayed=date(p);
  if(displayed&&!(explicit.length&&displayed==='12/31까지'))dates.push(displayed);
  if(!dates.length&&/12월 연말행사/.test(p.tag||''))dates.push('12월 연말행사');
- const price=p.price==null?'상담 문의':fmt(p.price)+'원';
+ const price=priceText(p);
  return ['하이마트 공동 구매 행사 추천 합니다!','',title(p),'행사가: '+price,'행사기간: '+(dates.length?dates.join(' / '):'문의'),'',url].join('\n');
 }
 async function copyProductLink(p){
