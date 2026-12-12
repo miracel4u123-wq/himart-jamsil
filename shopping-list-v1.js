@@ -8,7 +8,12 @@ style.textContent='.cards#cards{display:flex;flex-direction:column;gap:0;backgro
 style.textContent += '.cards#cards .actions{grid-template-columns:repeat(3,minmax(0,1fr))}.cards#cards .actions .list-share{background:#fff;border-color:#d9d5ce;color:#191816;white-space:normal;line-height:1.3;word-break:keep-all}.cards#cards .product{scroll-margin-top:16px}.cards#cards .product:target{outline:2px solid #d71920;outline-offset:-2px}@media(max-width:420px){.cards#cards .actions{gap:4px}.cards#cards .actions .btn{font-size:10px;padding:6px 2px}}';
 style.textContent += '.cards#cards .list-highlights{list-style:none;padding:0;margin:3px 0 2px;display:grid;gap:3px;color:#343434;font-size:12px;line-height:1.45;font-weight:550}.cards#cards .list-highlights li{position:relative;padding-left:15px;overflow-wrap:anywhere}.cards#cards .list-highlights li::before{content:"✓";position:absolute;left:0;color:#17733e;font-weight:800}@media(max-width:760px){.cards#cards .list-highlights{font-size:11px;gap:2px}.cards#cards .list-highlights li{padding-left:13px}}';
 style.textContent += '.list-cabinet-prices{display:grid;gap:3px;min-width:0;max-width:100%;font-size:clamp(16px,3.1vw,27px);white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}.list-cabinet-prices span{display:block;min-width:0}@media(max-width:760px){.list-cabinet-prices{font-size:clamp(15px,4.2vw,23px)}}';
+style.textContent += '.hero-copy .hero-top3{margin:12px 0 0;display:grid;gap:4px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.hero-top3 strong{color:#e4c58b;font-size:.9em}.hero-top3 span{display:block;font-size:.85em}';
 document.head.appendChild(style);
+const heroTop=document.querySelector('.hero-copy .hero-top3')||document.querySelector('.hero-copy p');
+if(heroTop){heroTop.classList.add('hero-top3');heroTop.setAttribute('aria-live','polite');}
+const heroNote=document.querySelector('.hero-note');
+if(heroNote)heroNote.textContent='※ 모든 공동구매 상품은 조기 품절될 수 있으며, 행사 내용은 구매 전까지 실시간으로 변동될 수 있습니다.';
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('ko-KR');
 const validUrl=u=>{try{const a=new URL(u,location.href);return ['https:','http:'].includes(a.protocol)?a.href:''}catch(e){return ''}};
@@ -56,6 +61,11 @@ function update(){
  if(loaded){
   children.sort((a,b)=>count(b.dataset.item)-count(a.dataset.item)||byId.get(a.dataset.item).order-byId.get(b.dataset.item).order);
   children.forEach((el,i)=>{if(cards.children[i]!==el)cards.insertBefore(el,cards.children[i]||null)});
+ }
+ if(heroTop){
+  const ranked=loaded?children.slice(0,3).map(el=>byId.get(el.dataset.item)).filter(Boolean):[];
+  const markup='<strong>실시간 공동구매 인기 TOP 3</strong>'+ (ranked.length?ranked.map((p,i)=>'<span>'+['🥇','🥈','🥉'][i]+' '+(i+1)+'위 · '+esc(title(p))+' · '+esc(priceText(p))+'</span>').join(''):'<span>'+(offline?'인기상품 순위 확인 불가':'인기상품 순위 확인 중')+'</span>');
+  if(heroTop.innerHTML!==markup)heroTop.innerHTML=markup;
  }
  note.textContent=noteBase+(offline?' · 서버 연결 지연: 마지막으로 확인한 수치만 표시합니다.':!loaded?' · 집계 확인 중':'');
 }
