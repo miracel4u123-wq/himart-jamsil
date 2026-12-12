@@ -37,6 +37,33 @@ const stats=new Map();
 let loaded=false, offline=false, syncing=false;
 const noteBase='전체 고객 상품 클릭수 순 · 상품명/사진/상세보기/전화 문의/구매 상담/제품 사양/문의 내용 복사/공유 클릭 집계 · 상담 목표는 25회마다 초기화되며 실제 판매량·재고와 무관합니다.';
 const count=id=>stats.get(id)?.views??0;
+
+ const heroCopy=document.querySelector('.hero-copy');
+ const heroIntro=heroCopy?.querySelector('p');
+ const heroNote=document.querySelector('.hero-note');
+ if(heroNote)heroNote.textContent='※ 모든 공동구매 상품은 조기 품절될 수 있으며, 행사 내용은 구매 전까지 실시간으로 변동될 수 있습니다.';
+ let heroTop=null;
+ if(heroIntro){
+  heroTop=document.createElement('div');
+  heroTop.id='hero-live-top3';
+  heroTop.style.cssText='margin:14px 0 0;color:inherit;font-size:clamp(13px,1.6vw,16px);line-height:1.65;overflow-wrap:anywhere';
+  heroIntro.replaceWith(heroTop);
+ }
+ function updateHero(){
+  if(!heroTop)return;
+  const ranked=list.slice().sort((a,b)=>count(b.id)-count(a.id)||a.order-b.order).slice(0,3);
+  const heading=document.createElement('strong');
+  heading.style.color='#e3c58b';
+  heading.textContent=loaded?(offline?'공동구매 인기 TOP 3 (최근 집계)':'실시간 공동구매 인기 TOP 3'):(offline?'공동구매 추천 TOP 3 (순위 확인 불가)':'공동구매 추천 TOP 3 (순위 집계 중)');
+  const rows=ranked.map((p,i)=>{
+   const row=document.createElement('div');
+   const model=p.model&&!title(p).includes(p.model)?' ('+p.model+')':'';
+   row.textContent=(loaded?(i+1)+'위 · ':'• ')+title(p)+model+' · '+priceText(p);
+   return row;
+  });
+  heroTop.replaceChildren(heading,...rows);
+ }
+
 const remaining=id=>target-(stats.get(id)?.consults??0)%target;
 function merge(row){
  if(!row||!byId.has(row.id)||!Number.isSafeInteger(row.views)||row.views<0||!Number.isSafeInteger(row.consults)||row.consults<0||row.consults>row.views)return;
@@ -57,6 +84,7 @@ function update(){
   children.sort((a,b)=>count(b.dataset.item)-count(a.dataset.item)||byId.get(a.dataset.item).order-byId.get(b.dataset.item).order);
   children.forEach((el,i)=>{if(cards.children[i]!==el)cards.insertBefore(el,cards.children[i]||null)});
  }
+ updateHero();
  note.textContent=noteBase+(offline?' · 서버 연결 지연: 마지막으로 확인한 수치만 표시합니다.':!loaded?' · 집계 확인 중':'');
 }
 async function refresh(){
