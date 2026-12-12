@@ -82,6 +82,7 @@ async function track(id,isConsult=false){
  update();
 }
 function date(p){
+ if(p.sourceId==='meta-quest-3s-128gb')return '12/10~12/24';
  if(p.sourceId==='delonghi-krecam25033tb')return '12월 한정';
  if(p.sourceId==='s10steam'||p.sourceId==='s10maxv')return '12/11~17 사은품 행사';
  if(/2026\.12\.31/.test(p.condition||''))return '12/31까지';
@@ -100,7 +101,7 @@ function prices(p){
  return '<div class="list-price">'+(pct?'<span class="list-percent">'+pct+'%</span>':'')+'<div>'+(old>sale?'<div class="list-old">정상가 <s>'+fmt(old)+'원</s></div>':'')+'<div class="list-sale">'+fmt(sale)+'원<small>행사가</small></div></div></div>';
 }
 function perk(p){return p.giftTotal?'사은품 '+fmt(p.giftTotal)+'원 상당 증정':p.tag||''}
-const cardHighlights={"delonghi-krecam25033tb":["원터치 커피 추출","에스프레소·아메리카노·롱커피","원두 분쇄 기능","카푸치노 시스템","커피잔 2P 및 원두 1봉지 증정"],"s10steam-tank":["최대 36,000Pa 흡입력","도크 고온 스팀 물걸레 관리","DuoDivide 엉킴 방지 브러시","AI 장애물 회피","물통형 올인원 자동 관리"],"s10steam-direct":["최대 36,000Pa 흡입력","도크 고온 스팀 물걸레 관리","DuoDivide 엉킴 방지 브러시","AI 장애물 회피","자동 급수·배수 직배수형"],"s10maxv-tank":["최대 36,000Pa 흡입력","100℃ 온수 물걸레 세척","DuoDivide 엉킴 방지 브러시","자동 먼지비움·물걸레 건조","물통형 올인원 스테이션"],"s10maxv-direct":["최대 36,000Pa 흡입력","100℃ 온수 물걸레 세척","DuoDivide 엉킴 방지 브러시","자동 먼지비움·물걸레 건조","자동 급수·배수 직배수형"],"huezentte":["온풍으로 따뜻한 욕실","환기 기능","제습 기능","샤워 후 건조 기능","드라이 기능"],"cuchen-titan":["가족 식사용 6인 용량","티타늄 내솥","눌어붙음 부담을 줄인 설계","저당 트레이 활용 취사","교체용 패킹 증정"],"z70":["접이식 5축 AI 로봇 팔","머리카락 엉킴 방지 브러시","AI 장애물 인식·회피","모서리 확장 브러시·물걸레","자동 급수·배수 직배수형"],"robot":["흡입·물걸레 동시 청소","롤러형 물걸레","온수 물걸레 자동 세척","자동 먼지비움","자동 급수·배수 직배수형"],"cuckoo":["최대 100℃ 끓인 물","냉수·온수·정수 출수","6단계 온수 조절","전기분해 자동 살균","3년 필터 제공·설치비 포함"],"mini":["폭 16.2cm 초슬림","최대 100℃ 끓인 물","10mL 단위 출수","냉수 4단계·온수 7단계","인앤아웃 자동 살균"],"dyson-new-origin-bluecopper":["코안다 공기 흐름 스타일링","과도한 열 손상 방지 설계","컬·웨이브 연출","드라이 및 모발 정돈","제조사 2년 + 추가 A/S 3년"],"robot-cabinet-install":["인테리어 전문가 직접 시공","직배수 로봇청소기 맞춤 장시공","장시공 단독 구매 가능","700mm 이하 빌트인 시공","700mm 초과 수납장 리폼 시공"]};
+const cardHighlights={"meta-quest-3s-128gb":["128GB 저장 용량","VR 헤드셋","좌우 컨트롤러","정상가 대비 55,000원 인하","12/10~12/24 연말 할인행사"],"delonghi-krecam25033tb":["원터치 커피 추출","에스프레소·아메리카노·롱커피","원두 분쇄 기능","카푸치노 시스템","커피잔 2P 및 원두 1봉지 증정"],"s10steam-tank":["최대 36,000Pa 흡입력","도크 고온 스팀 물걸레 관리","DuoDivide 엉킴 방지 브러시","AI 장애물 회피","물통형 올인원 자동 관리"],"s10steam-direct":["최대 36,000Pa 흡입력","도크 고온 스팀 물걸레 관리","DuoDivide 엉킴 방지 브러시","AI 장애물 회피","자동 급수·배수 직배수형"],"s10maxv-tank":["최대 36,000Pa 흡입력","100℃ 온수 물걸레 세척","DuoDivide 엉킴 방지 브러시","자동 먼지비움·물걸레 건조","물통형 올인원 스테이션"],"s10maxv-direct":["최대 36,000Pa 흡입력","100℃ 온수 물걸레 세척","DuoDivide 엉킴 방지 브러시","자동 먼지비움·물걸레 건조","자동 급수·배수 직배수형"],"huezentte":["온풍으로 따뜻한 욕실","환기 기능","제습 기능","샤워 후 건조 기능","드라이 기능"],"cuchen-titan":["가족 식사용 6인 용량","티타늄 내솥","눌어붙음 부담을 줄인 설계","저당 트레이 활용 취사","교체용 패킹 증정"],"z70":["접이식 5축 AI 로봇 팔","머리카락 엉킴 방지 브러시","AI 장애물 인식·회피","모서리 확장 브러시·물걸레","자동 급수·배수 직배수형"],"robot":["흡입·물걸레 동시 청소","롤러형 물걸레","온수 물걸레 자동 세척","자동 먼지비움","자동 급수·배수 직배수형"],"cuckoo":["최대 100℃ 끓인 물","냉수·온수·정수 출수","6단계 온수 조절","전기분해 자동 살균","3년 필터 제공·설치비 포함"],"mini":["폭 16.2cm 초슬림","최대 100℃ 끓인 물","10mL 단위 출수","냉수 4단계·온수 7단계","인앤아웃 자동 살균"],"dyson-new-origin-bluecopper":["코안다 공기 흐름 스타일링","과도한 열 손상 방지 설계","컬·웨이브 연출","드라이 및 모발 정돈","제조사 2년 + 추가 A/S 3년"],"robot-cabinet-install":["인테리어 전문가 직접 시공","직배수 로봇청소기 맞춤 장시공","장시공 단독 구매 가능","700mm 이하 빌트인 시공","700mm 초과 수납장 리폼 시공"]};
 function highlights(p){const items=cardHighlights[p.id]||[];return items.length?'<ul class="list-highlights" aria-label="상품 특장점">'+items.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':'';}
 function imageMarkup(p){
  if(!p.img)return '<div class="list-no-photo">상품 이미지 준비 중</div>';
@@ -127,7 +128,7 @@ function showDetail(p){
 }
 let productShareTimer;
 function shareProductText(p){
- const url=["s10steam-tank","s10steam-direct","s10maxv-tank","s10maxv-direct","huezentte","cuchen-titan","z70","robot","cuckoo","mini","dyson-new-origin-bluecopper","robot-cabinet-install","delonghi-krecam25033tb"].includes(p.id)?'https://himart-kimhyun.onrender.com/share/v2/'+encodeURIComponent(p.id)+'.html':'https://himart-kimhyun.onrender.com/#product-'+encodeURIComponent(p.id);
+ const url=["s10steam-tank","s10steam-direct","s10maxv-tank","s10maxv-direct","huezentte","cuchen-titan","z70","robot","cuckoo","mini","dyson-new-origin-bluecopper","robot-cabinet-install","delonghi-krecam25033tb","meta-quest-3s-128gb"].includes(p.id)?'https://himart-kimhyun.onrender.com/share/v2/'+encodeURIComponent(p.id)+'.html':'https://himart-kimhyun.onrender.com/#product-'+encodeURIComponent(p.id);
  const dates=[];
  const explicit=String(p.condition||'').match(/\b\d{4}\.\d{1,2}\.\d{1,2}까지/g)||[];
  explicit.forEach(v=>dates.push(v));
