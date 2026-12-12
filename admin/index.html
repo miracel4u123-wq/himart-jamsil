@@ -51,7 +51,7 @@ function generateSearchFiles(source){
  if(!Array.isArray(products))throw Error("상품 데이터 형식 오류");
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const json=o=>JSON.stringify(o).replace(/</g,"\\u003c");
- const validUrl=s=>{if(typeof s!=="string"||!s)return "";try{const u=new URL(s,base);return u.protocol==="https:"||u.protocol==="http:"?u.href:""}catch{return ""}};
+ const validUrl=s=>{if(typeof s!=="string"||!s)return "";if(/^https?:\/\/[^\s<>"\x27]+$/i.test(s))return s;if(/^\.?\/[a-z0-9][a-z0-9_./?=&%\-]*$/i.test(s)&&!s.includes("..")&&!s.startsWith("//"))return base+s.replace(/^\.?\//,"");return ""};
  const numeric=n=>typeof n==="number"&&Number.isFinite(n)&&n>0;
  const format=n=>n.toLocaleString("ko-KR")+"원";
  const files={}, listing=[], seen=new Set();
@@ -73,7 +73,7 @@ function generateSearchFiles(source){
   const offers=variants.map(v=>({"@type":"Offer",...(v.name?{name:v.name}:{}),price:v.price,priceCurrency:"KRW",url,...(until?{priceValidUntil:until}:{})}));
   const product={"@context":"https://schema.org","@type":"Product","@id":url+"#product",name,description,url,sku:p.id,...(model?{model}:{}),...(p.brand&&p.brand!=="HIMART"?{brand:{"@type":"Brand",name:String(p.brand)}}:{}),...(image?{image}:{}),...(!expired&&offers.length?{offers:offers.length===1?offers[0]:offers}:{})};
   const price=variants.length?(expired?"게시 당시 행사가 (행사 종료)":"표시 행사가")+": "+variants.map(v=>(v.name?v.name+" ":"")+format(v.price)).join(" / "):"가격 및 구매 조건 상담";
-  const body='<h1>'+esc(name)+'</h1><p>'+esc(model)+'</p>'+(image?'<img src="'+esc(image)+'" alt="'+esc(name)+' 행사 안내 이미지" loading="lazy">':'')+'<p class="price">'+esc(price)+'</p>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+(features.length?'<h2>제품 특장점</h2><ul>'+features.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+(p.giftTotal&&numeric(p.giftTotal)?'<p>사은품 '+esc(format(p.giftTotal))+' 상당 안내</p>':'')+(Array.isArray(p.gifts)&&p.gifts.length?'<ul>'+p.gifts.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+'<p>'+esc([p.tag,condition].filter(Boolean).join(" · "))+'</p><p class="note">가격, 행사 기간, 재고 및 설치 조건은 구매 전 상담으로 확인해 주세요.</p><p><a href="/#product-'+esc(p.id)+'">공동구매 홈페이지에서 상품 및 상담 확인</a></p>'+(detail?'<p><a href="'+esc(detail)+'" rel="noopener noreferrer">제품 상세 정보</a></p>':'');
+  const body='<h1>'+esc(name)+'</h1><p>'+esc(model)+'</p>'+(image?'<img src="'+esc(image)+'" alt="'+esc(name)+' 행사 안내 이미지" loading="lazy">':'')+'<p class="price">'+esc(price)+'</p>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+(features.length?'<h2>제품 특장점</h2><ul>'+features.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+(p.giftTotal&&numeric(p.giftTotal)?'<p>사은품 '+esc(format(p.giftTotal))+' 상당 안내</p>':'')+(Array.isArray(p.gifts)&&p.gifts.length?'<ul>'+p.gifts.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+'<p>'+esc([p.tag,condition].filter(Boolean).join(" · "))+'</p><p class="note">가격, 행사 기간, 재고 및 설치 조건은 구매 전 상담으로 확인해 주세요.</p><p><a href="/#product-'+esc((p.id==="s10steam"||p.id==="s10maxv")&&Array.isArray(p.variants)?p.id+"-tank":p.id)+'">공동구매 홈페이지에서 상품 및 상담 확인</a></p>'+(detail?'<p><a href="'+esc(detail)+'" rel="noopener noreferrer">제품 상세 정보</a></p>':'');
   files[path]=webPage(path,name+" | "+label,description.slice(0,155),body,product);
   listing.push({path,url,name,model,price});
  }
