@@ -15,6 +15,7 @@ const validUrl=u=>{try{const a=new URL(u,location.href);return ['https:','http:'
 const list=[];
 products.forEach((p,i)=>{
  if(p.adminHidden)return;
+ if(p.model==='RBI-S3620ABOB'&&!(p.features||[]).length)p={...p,features:["3구 빌트인 오가닉베이지 디자인","최대 3,400W 고화력 듀오존","240mm 대화구로 큰 용기 사용","화구별 9단 슬라이드 화력 조절","독일 SCHOTT 세라믹 글라스 상판"]};
  if((p.id==='s10steam'||p.id==='s10maxv')&&Array.isArray(p.variants)){
   p.variants.forEach((v,j)=>{
    const tank=j===0;
@@ -101,7 +102,7 @@ function prices(p){
 }
 function perk(p){return p.giftTotal?'사은품 '+fmt(p.giftTotal)+'원 상당 증정':p.tag||''}
 const cardHighlights={"delonghi-krecam25033tb":["원터치 커피 추출","에스프레소·아메리카노·롱커피","원두 분쇄 기능","카푸치노 시스템","커피잔 2P 및 원두 1봉지 증정"],"s10steam-tank":["최대 36,000Pa 흡입력","도크 고온 스팀 물걸레 관리","DuoDivide 엉킴 방지 브러시","AI 장애물 회피","물통형 올인원 자동 관리"],"s10steam-direct":["최대 36,000Pa 흡입력","도크 고온 스팀 물걸레 관리","DuoDivide 엉킴 방지 브러시","AI 장애물 회피","자동 급수·배수 직배수형"],"s10maxv-tank":["최대 36,000Pa 흡입력","100℃ 온수 물걸레 세척","DuoDivide 엉킴 방지 브러시","자동 먼지비움·물걸레 건조","물통형 올인원 스테이션"],"s10maxv-direct":["최대 36,000Pa 흡입력","100℃ 온수 물걸레 세척","DuoDivide 엉킴 방지 브러시","자동 먼지비움·물걸레 건조","자동 급수·배수 직배수형"],"huezentte":["온풍으로 따뜻한 욕실","환기 기능","제습 기능","샤워 후 건조 기능","드라이 기능"],"cuchen-titan":["가족 식사용 6인 용량","티타늄 내솥","눌어붙음 부담을 줄인 설계","저당 트레이 활용 취사","교체용 패킹 증정"],"z70":["접이식 5축 AI 로봇 팔","머리카락 엉킴 방지 브러시","AI 장애물 인식·회피","모서리 확장 브러시·물걸레","자동 급수·배수 직배수형"],"robot":["흡입·물걸레 동시 청소","롤러형 물걸레","온수 물걸레 자동 세척","자동 먼지비움","자동 급수·배수 직배수형"],"cuckoo":["최대 100℃ 끓인 물","냉수·온수·정수 출수","6단계 온수 조절","전기분해 자동 살균","3년 필터 제공·설치비 포함"],"mini":["폭 16.2cm 초슬림","최대 100℃ 끓인 물","10mL 단위 출수","냉수 4단계·온수 7단계","인앤아웃 자동 살균"],"dyson-new-origin-bluecopper":["코안다 공기 흐름 스타일링","과도한 열 손상 방지 설계","컬·웨이브 연출","드라이 및 모발 정돈","제조사 2년 + 추가 A/S 3년"],"robot-cabinet-install":["인테리어 전문가 직접 시공","직배수 로봇청소기 맞춤 장시공","장시공 단독 구매 가능","700mm 이하 빌트인 시공","700mm 초과 수납장 리폼 시공"]};
-function highlights(p){const items=cardHighlights[p.id]||[];return items.length?'<ul class="list-highlights" aria-label="상품 특장점">'+items.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':'';}
+function highlights(p){const items=cardHighlights[p.id]||(p.model==='RBI-S3620ABOB'?(p.features||[]).slice(0,5):[]);return items.length?'<ul class="list-highlights" aria-label="상품 특장점">'+items.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':'';}
 function imageMarkup(p){
  if(!p.img)return '<div class="list-no-photo">상품 이미지 준비 중</div>';
  return '<button type="button" class="photo" data-list-action="photo" aria-label="'+esc(title(p))+' 이미지 확대">'+renderPoster({...p,id:p.sourceId})+'</button><span class="list-zoom">사진 확대 ↗</span>';
