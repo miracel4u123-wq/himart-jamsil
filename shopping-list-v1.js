@@ -92,9 +92,10 @@ function title(p){
  if(p.sourceId==='robot')return '에코백스 '+p.name;
  return p.name;
 }
-function priceText(p){return p.id==='robot-cabinet-install'?'한칸장 시공 250,000원 / 두칸장 시공 320,000원':p.price==null?'상담 문의':fmt(p.price)+'원';}
+function priceText(p){if(p.benefit)return p.benefit;return p.id==='robot-cabinet-install'?'한칸장 시공 250,000원 / 두칸장 시공 320,000원':p.price==null?'상담 문의':fmt(p.price)+'원';}
 function msg(p){return '안녕하세요, 김현 부점장님. 12월 공동구매 사이트를 보고 문의드립니다.\n상품: '+title(p)+(p.name.includes(p.model||'\u0000')?'':p.model?' ('+p.model+')':'')+'\n행사가: '+priceText(p)+'\n재고 및 구매 조건 안내 부탁드립니다.'}
 function prices(p){
+ if(p.benefit)return '<div class="list-sale">'+esc(p.benefit)+'</div>';
  if(p.id==='robot-cabinet-install')return '<div class="list-sale list-cabinet-prices"><span>한칸장 시공 250,000원</span><span>두칸장 시공 320,000원</span></div>';
  if(p.price==null)return '<div class="list-sale">시공 상담</div>';
  const old=Number(p.old),sale=Number(p.price),pct=old>sale?Math.floor((old-sale)/old*100):0;
@@ -128,7 +129,7 @@ function showDetail(p){
 }
 let productShareTimer;
 function shareProductText(p){
- const url=["s10steam-tank","s10steam-direct","s10maxv-tank","s10maxv-direct","huezentte","cuchen-titan","z70","robot","cuckoo","mini","dyson-new-origin-bluecopper","robot-cabinet-install","delonghi-krecam25033tb","admin-a9bb116e-bb81-4f7f-8ee5-de7d92896249"].includes(p.id)?'https://himart-kimhyun.onrender.com/share/v2/'+encodeURIComponent(p.id)+'.html':'https://himart-kimhyun.onrender.com/#product-'+encodeURIComponent(p.id);
+ const url=["internet-iptv","s10steam-tank","s10steam-direct","s10maxv-tank","s10maxv-direct","huezentte","cuchen-titan","z70","robot","cuckoo","mini","dyson-new-origin-bluecopper","robot-cabinet-install","delonghi-krecam25033tb","admin-a9bb116e-bb81-4f7f-8ee5-de7d92896249"].includes(p.id)?'https://himart-kimhyun.onrender.com/share/v2/'+encodeURIComponent(p.id)+'.html':'https://himart-kimhyun.onrender.com/#product-'+encodeURIComponent(p.id);
  const dates=[];
  const explicit=String(p.condition||'').match(/\b\d{4}\.\d{1,2}\.\d{1,2}까지/g)||[];
  explicit.forEach(v=>dates.push(v));
@@ -136,7 +137,7 @@ function shareProductText(p){
  if(displayed&&!(explicit.length&&displayed==='12/31까지'))dates.push(displayed);
  if(!dates.length&&/12월 연말행사/.test(p.tag||''))dates.push('12월 연말행사');
  const price=priceText(p);
- return ['하이마트 공동 구매 행사 추천 합니다!','',title(p),...(p.id==='cuchen-titan'?['모델명: CRT-RPD0610TEI']:[]),'행사가: '+price,'행사기간: '+(dates.length?dates.join(' / '):'문의'),'',url].join('\n');
+ return ['하이마트 공동 구매 행사 추천 합니다!','',title(p),...(p.id==='cuchen-titan'?['모델명: CRT-RPD0610TEI']:[]),(p.benefit?'가입 혜택: ':'행사가: ')+price,...(p.benefit?[p.tag]:[]),'행사기간: '+(dates.length?dates.join(' / '):'문의'),'',url].join('\n');
 }
 async function copyProductLink(p){
  const message=shareProductText(p);
