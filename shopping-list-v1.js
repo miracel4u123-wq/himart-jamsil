@@ -136,7 +136,7 @@ function shareProductText(p){
  if(displayed&&!(explicit.length&&displayed==='12/31까지'))dates.push(displayed);
  if(!dates.length&&/12월 연말행사/.test(p.tag||''))dates.push('12월 연말행사');
  const price=priceText(p);
- return ['하이마트 공동 구매 행사 추천 합니다!','',title(p),'행사가: '+price,'행사기간: '+(dates.length?dates.join(' / '):'문의'),'',url].join('\n');
+ return ['하이마트 공동 구매 행사 추천 합니다!','',title(p),...(p.id==='cuchen-titan'?['모델명: CRT-RPD0610TEI']:[]),'행사가: '+price,'행사기간: '+(dates.length?dates.join(' / '):'문의'),'',url].join('\n');
 }
 async function copyProductLink(p){
  const message=shareProductText(p);
