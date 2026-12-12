@@ -1,0 +1,14 @@
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /admin.html
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /admin.html
+
+Sitemap: https://himart-kimhyun.onrender.com/sitemap.xml
